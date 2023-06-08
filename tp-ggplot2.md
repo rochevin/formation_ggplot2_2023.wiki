@@ -1,6 +1,6 @@
 
 ``` r
-library(ggplot2)
+library(tidyverse)
 library(palmerpenguins) # des MANCHOTS, pas des pingouins !
 ```
 
@@ -1011,6 +1011,46 @@ MonNuage + scale_x_continuous(name = "Longueur de nageoire (mm)",
 Question : comment modifier l’axe des ordonnées ? Il serait quasiment
 insultant de fournir ici une réponse à cette question.
 
+## Comment zoomer ou changer les axes dans `ggplot2`
+
+<div>
+
+> **Important !!**
+>
+> **Pour zoomer, toujours utiliser `coord_cartesian`, et surtout pas
+> `xlim`, `ylim`, ou `scale_*`**
+
+</div>
+
+<div class="columns">
+
+<div class="column">
+
+``` r
+p_boxplot <- ggplot(penguins, aes(x = species, y = bill_length_mm)) +
+  geom_boxplot() +
+  geom_point(aes(size = bill_depth_mm),
+             alpha = 0.2, position = "jitter")
+
+p_boxplot_1 <- p_boxplot + ylim(c(40,50))
+```
+
+</div>
+
+<div class="column">
+
+``` r
+p_boxplot_2 <- p_boxplot +
+  coord_cartesian(ylim=c(40,50))
+```
+
+</div>
+
+</div>
+
+<img src="tp-ggplot2_files/figure-commonmark/unnamed-chunk-63-1.png"
+data-fig-align="center" />
+
 #### Les échelles log
 
 <!-- illustrer la différence entre changer l'échelle et transformer les données ? -->
@@ -1020,7 +1060,7 @@ MonNuage + aes(x = flipper_length_mm^2, y = bill_length_mm^3) +
   scale_x_log10() + scale_y_log10()
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-61-1.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-64-1.png)
 
 ### Mais il y a aussi les légendes (?!)
 
@@ -1034,7 +1074,7 @@ MonNuageCouleur <- MonNuage + aes(colour = species)
 MonNuageCouleur
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-62-1.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-65-1.png)
 
 Comme dit et re-dit précédemment, à chaque `aesthetics` est associée une
 échelle. On a ajouté l’aesthetics colour, donc il y a une échelle
@@ -1048,7 +1088,7 @@ library("RColorBrewer")
 display.brewer.all()
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-63-1.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-66-1.png)
 
 utilisons la fonction `scale_colour_brewer()`
 
@@ -1056,13 +1096,13 @@ utilisons la fonction `scale_colour_brewer()`
 MonNuageCouleur + scale_colour_brewer(palette = "Set2")
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-64-1.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-67-1.png)
 
 ``` r
 MonNuageCouleur + scale_colour_brewer(palette = "Set3")
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-64-2.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-67-2.png)
 
 ou d’autres fonctions
 
@@ -1070,13 +1110,13 @@ ou d’autres fonctions
 MonNuageCouleur + scale_colour_grey()
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-65-1.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-68-1.png)
 
 ``` r
 MonNuageCouleur + scale_colour_hue(l = 50, c = 30)
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-65-2.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-68-2.png)
 
 Et pour mettre ses couleurs favorites, on peut même le faire à la main.
 
@@ -1085,7 +1125,7 @@ MonNuageCouleur +
   scale_colour_manual(values = c("rosybrown", "tomato", "midnightblue"))
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-66-1.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-69-1.png)
 
 En cas de manque d’inspiration, la fonction `colours()` est là.
 
@@ -1101,7 +1141,7 @@ MonNuageCouleurQuanti <- MonNuage + aes(colour = bill_depth_mm)
 MonNuageCouleurQuanti
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-67-1.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-70-1.png)
 
 On a, comme on l’a déjà vu, une teinte de bleu qui s’éclaircit quand la
 valeur de `bill_depth_mm` augmente. Et si je veux changer du bleu ?
@@ -1114,13 +1154,13 @@ brasse plus, on distille.
 MonNuageCouleurQuanti + scale_colour_distiller(palette = "Greens")
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-68-1.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-71-1.png)
 
 ``` r
 MonNuageCouleurQuanti + scale_colour_distiller(palette = "Purples")
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-68-2.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-71-2.png)
 
 Pas mal, mais je ne vois pas bien les points les plus clairs. Pas de
 problème, je vais passer en `theme_dark`.
@@ -1131,7 +1171,7 @@ MonNuageCouleurQuanti +
   theme_dark()
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-69-1.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-72-1.png)
 
 On peut aussi récupérer d’autres palettes de R
 
@@ -1139,7 +1179,7 @@ On peut aussi récupérer d’autres palettes de R
 MonNuageCouleurQuanti + scale_colour_gradientn(colors = terrain.colors(5))
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-70-1.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-73-1.png)
 
 et faire en fait tout ce que l’on veut ! (mais ça, on le savait déjà).
 
@@ -1147,14 +1187,14 @@ et faire en fait tout ce que l’on veut ! (mais ça, on le savait déjà).
 MonNuageCouleurQuanti + scale_colour_gradient(low = "red", high = "blue")
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-71-1.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-74-1.png)
 
 ``` r
 MonNuageCouleurQuanti +
   scale_colour_gradient(low = "red", high = "blue", breaks = seq(12, 20, by = 3))
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-71-2.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-74-2.png)
 
 #### Pour des formes aussi !
 
@@ -1167,19 +1207,19 @@ MonNuageForme <- MonNuage + aes(shape = species)
 MonNuageForme + scale_shape(solid = FALSE)
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-72-1.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-75-1.png)
 
 ``` r
 MonNuageForme + scale_shape_manual(values = c(4, 8, 15))
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-72-2.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-75-2.png)
 
 ``` r
 MonNuageForme + scale_shape_manual(values = c("*", "@", "x"))
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-72-3.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-75-3.png)
 
 Et si je veux modifier quelques bricoles dans ma légende, aucun
 problème, je peux aussi faire ce genre de choses :
@@ -1189,7 +1229,7 @@ MonNuageForme + scale_shape(name = "Espèces",
                             labels = c("Ad.","Ch.","Ge."))
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-73-1.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-76-1.png)
 
 Pour aller plus loin dans les modifications d’apparence de la légende
 (et d’autres choses, en fait de tout ce que l’on voit), il faut aller
@@ -1208,7 +1248,7 @@ MonNuageCouleur + ggtitle("Mon joli graphique") +
                                   hjust = 0.5))       # centrage du titre
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-74-1.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-77-1.png)
 
 ## Mon graphique est parfait, je veux le sauvegarder !
 
@@ -1232,6 +1272,36 @@ ggsave("perfect!.png")
 
 ## Quelques extensions sympas
 
+### A best-of:
+
+- {[patchwork](https://patchwork.data-imaginist.com/)}: Combine/Assemble
+  ggplots.
+- {[ggforce](https://ggforce.data-imaginist.com/)}: Provide missing
+  functionality to `ggplot2`.
+- {[ggtext](https://wilkelab.org/ggtext/)}: Improved text rendering
+  support for `ggplot2`.
+
+### Interactive packages
+
+- {[plotly](https://plotly.com/r/)}: makes interactive,
+  publication-quality graphs (with `ggplot2` or not).
+- {[ggedit](https://github.com/yonicd/ggedit)}: Interactively edit
+  ggplot layers, scales and themes aesthetics.
+- {[esquisse](https://github.com/dreamRs/esquisse)}: Interactively
+  explore your data by visualizing it with the ggplot2 package.
+
+### Other useful packages
+
+- Themes: {[ggthemr](https://github.com/Mikata-Project/ggthemr)} and
+  {[ggthemes](https://jrnold.github.io/ggthemes/reference/index.html)}.
+- Colors:
+  {[MetBrewer](https://github.com/BlakeRMills/MetBrewer/tree/main)}.
+- Add statistics on `ggplot2`:
+  {[ggpubr](https://rpkgs.datanovia.com/ggpubr/)} and
+  {[ggstatsplot](https://github.com/IndrajeetPatil/ggstatsplot)}.
+
+## Quelques extensions sympas
+
 ### Disposition de plusieurs graphiques
 
 #### `patchwork`
@@ -1247,37 +1317,37 @@ très simple. Démonstration avec des `+` et des \`/’ !
 MonNuage + MonNuageCouleur
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-77-1.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-80-1.png)
 
 ``` r
 MonNuage + MonNuageCouleur + MonNuageForme
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-77-2.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-80-2.png)
 
 ``` r
 MonNuage / MonNuageCouleur
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-77-3.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-80-3.png)
 
 ``` r
 MonNuage / MonNuageCouleur / MonNuageForme
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-77-4.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-80-4.png)
 
 ``` r
 MonNuage + (MonNuageCouleur / MonNuageForme)
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-77-5.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-80-5.png)
 
 ``` r
 MonNuage / (MonNuageCouleur + MonNuageForme)
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-77-6.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-80-6.png)
 
 Avec un peu de `|` aussi !
 
@@ -1285,34 +1355,36 @@ Avec un peu de `|` aussi !
 MonNuage + MonNuageCouleur + MonNuageForme + MonNuageTest
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-78-1.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-81-1.png)
 
 ``` r
 MonNuage | MonNuageCouleur | MonNuageForme | MonNuageTest
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-78-2.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-81-2.png)
 
 ``` r
 MonNuage + MonNuageCouleur + MonNuageForme + MonNuageTest + plot_layout(ncol = 3)
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-78-3.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-81-3.png)
 
 ``` r
 MonNuage + MonNuageCouleur + MonNuageForme + MonNuageTest + plot_layout(width = c(2,1))
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-78-4.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-81-4.png)
 
 Et ce qui est bien aussi, c’est de pouvoir étiqueter chaque graphique…
 
 ``` r
-MonNuage / (MonNuageCouleur + MonNuageForme) +
-  plot_annotation(title = "Un grand titre", tag_levels = "A")
+patchwork <- (MonNuage + MonNuageCouleur) / MonNuageForme
+patchwork + 
+  plot_layout(guides = "collect") +
+  plot_annotation(tag_levels = 'A',title="un super graphique")  & theme(legend.position = "bottom")
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-79-1.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-82-1.png)
 
 …et de les aérer un peu.
 
@@ -1320,7 +1392,7 @@ MonNuage / (MonNuageCouleur + MonNuageForme) +
 MonNuage + plot_spacer() + MonNuageCouleur + plot_spacer() + MonNuageForme
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-80-1.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-83-1.png)
 
 ou au contraire de les superposer
 
@@ -1328,7 +1400,7 @@ ou au contraire de les superposer
 MonNuageCouleur + inset_element(MonNuage, left = 0.6, bottom = 0.5, right = 1, top  = 0.85)
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-81-1.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-84-1.png)
 
 Pour en apprendre plus :
 <https://patchwork.data-imaginist.com/articles/patchwork.html>
@@ -1345,19 +1417,19 @@ library(cowplot)
 MonNuageCouleur + theme_cowplot()
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-83-1.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-86-1.png)
 
 ``` r
 MonNuageCouleur + theme_minimal_grid()
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-83-2.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-86-2.png)
 
 ``` r
 MonNuageCouleur + theme_minimal_hgrid()
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-83-3.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-86-3.png)
 
 - Pour disposer plusieurs graphiques (comme `patchwork`)
 
@@ -1365,19 +1437,19 @@ MonNuageCouleur + theme_minimal_hgrid()
 plot_grid(MonNuageCouleurQuanti, MonNuageCouleur, labels = c('1', '2'))
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-84-1.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-87-1.png)
 
 ``` r
 plot_grid(MonNuageCouleurQuanti, MonNuageCouleur, labels = "AUTO")
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-84-2.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-87-2.png)
 
 ``` r
 plot_grid(MonNuageCouleurQuanti, MonNuageCouleur, labels = "auto")
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-84-3.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-87-3.png)
 
 Jusqu’ici tout va bien, mais là, ça coince un peu non ?
 
@@ -1387,7 +1459,7 @@ MonNuageCouleurAxe <- MonNuageCouleur + theme(axis.text.x = element_text(size = 
 plot_grid(MonNuageCouleurAxe, MonNuageCouleur)
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-85-1.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-88-1.png)
 
 Non ? pas de souci ? et là, n’est-ce pas mieux ?
 
@@ -1395,7 +1467,7 @@ Non ? pas de souci ? et là, n’est-ce pas mieux ?
 plot_grid(MonNuageCouleurAxe, MonNuageCouleur, align = "h")
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-86-1.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-89-1.png)
 
 Et oui, c’est quand même mieux d’aligner les 2 graphiques !
 
@@ -1405,16 +1477,387 @@ Et dans l’autre sens :
 plot_grid(MonNuageCouleurAxe, MonNuageCouleur, ncol = 1)
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-87-1.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-90-1.png)
 
 ``` r
 plot_grid(MonNuageCouleurAxe, MonNuageCouleur, ncol = 1, align = "v")
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-87-2.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-90-2.png)
 
 Pour en savoir plus :
 <https://cran.r-project.org/web/packages/cowplot/vignettes/introduction.html>
+
+## `ggforce`
+
+Une librairie très complète qui ajoute beaucoup de fonctionnalités
+manquantes à `ggplot2`.
+
+Voir ici : https://ggforce.data-imaginist.com/reference/index.html.
+
+- `facet_zoom()`: Create a zoom facet for a plot.
+- `facet_matrix()`: Allow to put differents columns into different rows
+  and columns in a grid of panels.
+- `geom_mark_*`: Graphical annotation of data.
+
+## `ggforce`
+
+``` r
+require(ggforce)
+ggplot(penguins, aes(bill_length_mm, flipper_length_mm, colour = species)) +
+    geom_point() +
+    facet_zoom(xy = species == "Adelie")
+```
+
+<img src="tp-ggplot2_files/figure-commonmark/unnamed-chunk-91-1.png"
+data-fig-align="center" />
+
+## `ggforce::facet_zoom()`
+
+``` r
+ggplot(penguins, aes(bill_length_mm, flipper_length_mm, colour = species)) +
+    geom_point() +
+  facet_zoom(xlim = c(40, 50))
+```
+
+<img src="tp-ggplot2_files/figure-commonmark/unnamed-chunk-92-1.png"
+data-fig-align="center" />
+
+## `ggforce::facet_zoom()` for my zooming issue
+
+``` r
+p_boxplot <- ggplot(penguins, aes(x = species, y = bill_length_mm)) +
+  geom_boxplot() +
+  geom_point(aes(size = bill_depth_mm),
+             alpha = 0.2, position = "jitter")+ theme(legend.position ="bottom")
+
+p_boxplot  +  facet_zoom(ylim = c(40,50))
+```
+
+<img src="tp-ggplot2_files/figure-commonmark/unnamed-chunk-93-1.png"
+data-fig-align="center" />
+
+## `ggforce::facet_matrix()`
+
+``` r
+ggplot(penguins %>% tidyr::drop_na(), aes(col = sex, fill = sex)) +
+  geom_autopoint() +
+  geom_autodensity() +
+  facet_matrix(rows = vars(island:body_mass_g), layer.diag = 2)
+```
+
+<img src="tp-ggplot2_files/figure-commonmark/unnamed-chunk-94-1.png"
+data-fig-align="center" />
+
+## `ggforce::facet_matrix()`
+
+``` r
+penguins %>% 
+  ggplot(aes(x=species,y=bill_length_mm,fill=species)) +
+  geom_boxplot() +
+  ggforce::facet_col(~island)
+```
+
+<img src="tp-ggplot2_files/figure-commonmark/unnamed-chunk-95-1.png"
+data-fig-align="center" />
+
+## `ggforce::facet_matrix()`
+
+``` r
+iris
+```
+
+        Sepal.Length Sepal.Width Petal.Length Petal.Width    Species
+    1            5.1         3.5          1.4         0.2     setosa
+    2            4.9         3.0          1.4         0.2     setosa
+    3            4.7         3.2          1.3         0.2     setosa
+    4            4.6         3.1          1.5         0.2     setosa
+    5            5.0         3.6          1.4         0.2     setosa
+    6            5.4         3.9          1.7         0.4     setosa
+    7            4.6         3.4          1.4         0.3     setosa
+    8            5.0         3.4          1.5         0.2     setosa
+    9            4.4         2.9          1.4         0.2     setosa
+    10           4.9         3.1          1.5         0.1     setosa
+    11           5.4         3.7          1.5         0.2     setosa
+    12           4.8         3.4          1.6         0.2     setosa
+    13           4.8         3.0          1.4         0.1     setosa
+    14           4.3         3.0          1.1         0.1     setosa
+    15           5.8         4.0          1.2         0.2     setosa
+    16           5.7         4.4          1.5         0.4     setosa
+    17           5.4         3.9          1.3         0.4     setosa
+    18           5.1         3.5          1.4         0.3     setosa
+    19           5.7         3.8          1.7         0.3     setosa
+    20           5.1         3.8          1.5         0.3     setosa
+    21           5.4         3.4          1.7         0.2     setosa
+    22           5.1         3.7          1.5         0.4     setosa
+    23           4.6         3.6          1.0         0.2     setosa
+    24           5.1         3.3          1.7         0.5     setosa
+    25           4.8         3.4          1.9         0.2     setosa
+    26           5.0         3.0          1.6         0.2     setosa
+    27           5.0         3.4          1.6         0.4     setosa
+    28           5.2         3.5          1.5         0.2     setosa
+    29           5.2         3.4          1.4         0.2     setosa
+    30           4.7         3.2          1.6         0.2     setosa
+    31           4.8         3.1          1.6         0.2     setosa
+    32           5.4         3.4          1.5         0.4     setosa
+    33           5.2         4.1          1.5         0.1     setosa
+    34           5.5         4.2          1.4         0.2     setosa
+    35           4.9         3.1          1.5         0.2     setosa
+    36           5.0         3.2          1.2         0.2     setosa
+    37           5.5         3.5          1.3         0.2     setosa
+    38           4.9         3.6          1.4         0.1     setosa
+    39           4.4         3.0          1.3         0.2     setosa
+    40           5.1         3.4          1.5         0.2     setosa
+    41           5.0         3.5          1.3         0.3     setosa
+    42           4.5         2.3          1.3         0.3     setosa
+    43           4.4         3.2          1.3         0.2     setosa
+    44           5.0         3.5          1.6         0.6     setosa
+    45           5.1         3.8          1.9         0.4     setosa
+    46           4.8         3.0          1.4         0.3     setosa
+    47           5.1         3.8          1.6         0.2     setosa
+    48           4.6         3.2          1.4         0.2     setosa
+    49           5.3         3.7          1.5         0.2     setosa
+    50           5.0         3.3          1.4         0.2     setosa
+    51           7.0         3.2          4.7         1.4 versicolor
+    52           6.4         3.2          4.5         1.5 versicolor
+    53           6.9         3.1          4.9         1.5 versicolor
+    54           5.5         2.3          4.0         1.3 versicolor
+    55           6.5         2.8          4.6         1.5 versicolor
+    56           5.7         2.8          4.5         1.3 versicolor
+    57           6.3         3.3          4.7         1.6 versicolor
+    58           4.9         2.4          3.3         1.0 versicolor
+    59           6.6         2.9          4.6         1.3 versicolor
+    60           5.2         2.7          3.9         1.4 versicolor
+    61           5.0         2.0          3.5         1.0 versicolor
+    62           5.9         3.0          4.2         1.5 versicolor
+    63           6.0         2.2          4.0         1.0 versicolor
+    64           6.1         2.9          4.7         1.4 versicolor
+    65           5.6         2.9          3.6         1.3 versicolor
+    66           6.7         3.1          4.4         1.4 versicolor
+    67           5.6         3.0          4.5         1.5 versicolor
+    68           5.8         2.7          4.1         1.0 versicolor
+    69           6.2         2.2          4.5         1.5 versicolor
+    70           5.6         2.5          3.9         1.1 versicolor
+    71           5.9         3.2          4.8         1.8 versicolor
+    72           6.1         2.8          4.0         1.3 versicolor
+    73           6.3         2.5          4.9         1.5 versicolor
+    74           6.1         2.8          4.7         1.2 versicolor
+    75           6.4         2.9          4.3         1.3 versicolor
+    76           6.6         3.0          4.4         1.4 versicolor
+    77           6.8         2.8          4.8         1.4 versicolor
+    78           6.7         3.0          5.0         1.7 versicolor
+    79           6.0         2.9          4.5         1.5 versicolor
+    80           5.7         2.6          3.5         1.0 versicolor
+    81           5.5         2.4          3.8         1.1 versicolor
+    82           5.5         2.4          3.7         1.0 versicolor
+    83           5.8         2.7          3.9         1.2 versicolor
+    84           6.0         2.7          5.1         1.6 versicolor
+    85           5.4         3.0          4.5         1.5 versicolor
+    86           6.0         3.4          4.5         1.6 versicolor
+    87           6.7         3.1          4.7         1.5 versicolor
+    88           6.3         2.3          4.4         1.3 versicolor
+    89           5.6         3.0          4.1         1.3 versicolor
+    90           5.5         2.5          4.0         1.3 versicolor
+    91           5.5         2.6          4.4         1.2 versicolor
+    92           6.1         3.0          4.6         1.4 versicolor
+    93           5.8         2.6          4.0         1.2 versicolor
+    94           5.0         2.3          3.3         1.0 versicolor
+    95           5.6         2.7          4.2         1.3 versicolor
+    96           5.7         3.0          4.2         1.2 versicolor
+    97           5.7         2.9          4.2         1.3 versicolor
+    98           6.2         2.9          4.3         1.3 versicolor
+    99           5.1         2.5          3.0         1.1 versicolor
+    100          5.7         2.8          4.1         1.3 versicolor
+    101          6.3         3.3          6.0         2.5  virginica
+    102          5.8         2.7          5.1         1.9  virginica
+    103          7.1         3.0          5.9         2.1  virginica
+    104          6.3         2.9          5.6         1.8  virginica
+    105          6.5         3.0          5.8         2.2  virginica
+    106          7.6         3.0          6.6         2.1  virginica
+    107          4.9         2.5          4.5         1.7  virginica
+    108          7.3         2.9          6.3         1.8  virginica
+    109          6.7         2.5          5.8         1.8  virginica
+    110          7.2         3.6          6.1         2.5  virginica
+    111          6.5         3.2          5.1         2.0  virginica
+    112          6.4         2.7          5.3         1.9  virginica
+    113          6.8         3.0          5.5         2.1  virginica
+    114          5.7         2.5          5.0         2.0  virginica
+    115          5.8         2.8          5.1         2.4  virginica
+    116          6.4         3.2          5.3         2.3  virginica
+    117          6.5         3.0          5.5         1.8  virginica
+    118          7.7         3.8          6.7         2.2  virginica
+    119          7.7         2.6          6.9         2.3  virginica
+    120          6.0         2.2          5.0         1.5  virginica
+    121          6.9         3.2          5.7         2.3  virginica
+    122          5.6         2.8          4.9         2.0  virginica
+    123          7.7         2.8          6.7         2.0  virginica
+    124          6.3         2.7          4.9         1.8  virginica
+    125          6.7         3.3          5.7         2.1  virginica
+    126          7.2         3.2          6.0         1.8  virginica
+    127          6.2         2.8          4.8         1.8  virginica
+    128          6.1         3.0          4.9         1.8  virginica
+    129          6.4         2.8          5.6         2.1  virginica
+    130          7.2         3.0          5.8         1.6  virginica
+    131          7.4         2.8          6.1         1.9  virginica
+    132          7.9         3.8          6.4         2.0  virginica
+    133          6.4         2.8          5.6         2.2  virginica
+    134          6.3         2.8          5.1         1.5  virginica
+    135          6.1         2.6          5.6         1.4  virginica
+    136          7.7         3.0          6.1         2.3  virginica
+    137          6.3         3.4          5.6         2.4  virginica
+    138          6.4         3.1          5.5         1.8  virginica
+    139          6.0         3.0          4.8         1.8  virginica
+    140          6.9         3.1          5.4         2.1  virginica
+    141          6.7         3.1          5.6         2.4  virginica
+    142          6.9         3.1          5.1         2.3  virginica
+    143          5.8         2.7          5.1         1.9  virginica
+    144          6.8         3.2          5.9         2.3  virginica
+    145          6.7         3.3          5.7         2.5  virginica
+    146          6.7         3.0          5.2         2.3  virginica
+    147          6.3         2.5          5.0         1.9  virginica
+    148          6.5         3.0          5.2         2.0  virginica
+    149          6.2         3.4          5.4         2.3  virginica
+    150          5.9         3.0          5.1         1.8  virginica
+
+``` r
+iris %>% ggplot() +
+  geom_boxplot(aes(x = .panel_x, y = .panel_y, fill=Species)) +
+  facet_matrix(rows = vars(-Species),cols = vars(Species))
+```
+
+<img src="tp-ggplot2_files/figure-commonmark/unnamed-chunk-97-1.png"
+data-fig-align="center" />
+
+## `ggforce::geom_mark_*()`
+
+``` r
+ggplot(penguins, aes(x = flipper_length_mm, y = bill_length_mm)) +
+  geom_mark_hull(aes(fill = species, label = species)) +
+  geom_point()
+```
+
+<img src="tp-ggplot2_files/figure-commonmark/unnamed-chunk-98-1.png"
+data-fig-align="center" />
+
+## `ggforce::geom_mark_*()`
+
+``` r
+ggplot(penguins %>% drop_na(), aes(bill_depth_mm, body_mass_g)) +
+  geom_point() +
+  geom_mark_rect(aes(filter = species == "Gentoo", 
+                        label = "Gentoo", 
+                        description = "Gentoo penguins seem quite different from the other species"),
+                        label.fill = "pink",
+                        label.colour = "red", 
+                        con.colour = "red",
+                        con.linetype = 2, 
+                        expand = unit(0.01, "mm"), 
+                        fill = "pink") 
+```
+
+<img src="tp-ggplot2_files/figure-commonmark/unnamed-chunk-99-1.png"
+data-fig-align="center" />
+
+> From:
+> https://ihaddadenfodil.com/post/it-s-a-bird-it-s-a-plane-it-s-a-ggforce-function/
+
+## `ggtext`: Improved text rendering support for ggplot2 by adding **Markdown** and **html** syntax.
+
+Origine du code et des images: [Laura
+Navarro](https://lauranavarroviz.wordpress.com/2020/08/01/palmer-penguins/)
+
+``` r
+require(ggtext)
+labels <- c(
+  Adelie = "<img src='imgs/adelie.png'
+    width='80' /><br>Adelie",
+  Gentoo = "<img src='imgs/gentoo_1.png'
+    width='80' /><br>Gentoo",
+  Chinstrap = "<img src='imgs/chinstrap.png'
+    width='80' /><br>Chinstrap"
+)
+
+pggtext <- penguins %>% drop_na() %>% ggplot(aes(x=species,y = bill_length_mm, col = sex)) +
+  geom_boxplot() +
+  scale_color_manual(values = c("#66b3ff", "#8c8c8c"))+
+  ylab("length (mm)") +
+  xlab("Species") +
+  theme_minimal() +
+  theme(legend.position = "bottom",
+        legend.text = element_text(size = 11),
+        legend.title = element_blank(),
+        panel.grid.minor = element_blank(),
+        axis.title = element_text(color = "white", size = 10),
+        plot.title = element_text(size = 20),
+        plot.subtitle = element_text( size = 12, hjust = 1)
+  )
+
+pggtext +
+  scale_x_discrete(
+    name = NULL,
+    labels = labels
+  ) +
+  theme(
+    axis.text.x = element_markdown()
+  )
+```
+
+<img src="tp-ggplot2_files/figure-commonmark/unnamed-chunk-100-1.png"
+data-fig-align="center" />
+
+## `ggtext`: **Bold**, *italic* and <span style="color:red">color</span> to `ggplot2`
+
+``` r
+df_penguins <- penguins %>% 
+  select(species, bill_length_mm:flipper_length_mm,sex) %>% 
+  pivot_longer(bill_length_mm:flipper_length_mm) %>% 
+  drop_na(sex) %>% 
+  mutate(
+    name = name %>% 
+      str_replace_all("_", " ") %>% 
+      str_remove_all(pattern = " mm") %>% 
+      str_to_title()
+  ) %>%
+  mutate(name = glue::glue("**{name}** (*mm*)")) %>% 
+  mutate(my_color = case_when( 
+    sex == "male" ~ "#66b3ff", 
+    sex == "female" ~ "#8c8c8c"
+  )) %>%  
+  mutate(sex = glue::glue("<span style = 'color:{my_color};'>{sex}</span>"))
+
+df_penguins
+```
+
+    # A tibble: 999 × 5
+       species sex                                          name      value my_color
+       <fct>   <glue>                                       <glue>    <dbl> <chr>   
+     1 Adelie  <span style = 'color:#66b3ff;'>male</span>   **Bill L…  39.1 #66b3ff 
+     2 Adelie  <span style = 'color:#66b3ff;'>male</span>   **Bill D…  18.7 #66b3ff 
+     3 Adelie  <span style = 'color:#66b3ff;'>male</span>   **Flippe… 181   #66b3ff 
+     4 Adelie  <span style = 'color:#8c8c8c;'>female</span> **Bill L…  39.5 #8c8c8c 
+     5 Adelie  <span style = 'color:#8c8c8c;'>female</span> **Bill D…  17.4 #8c8c8c 
+     6 Adelie  <span style = 'color:#8c8c8c;'>female</span> **Flippe… 186   #8c8c8c 
+     7 Adelie  <span style = 'color:#8c8c8c;'>female</span> **Bill L…  40.3 #8c8c8c 
+     8 Adelie  <span style = 'color:#8c8c8c;'>female</span> **Bill D…  18   #8c8c8c 
+     9 Adelie  <span style = 'color:#8c8c8c;'>female</span> **Flippe… 195   #8c8c8c 
+    10 Adelie  <span style = 'color:#8c8c8c;'>female</span> **Bill L…  36.7 #8c8c8c 
+    # ℹ 989 more rows
+
+``` r
+df_penguins %>% ggplot(aes(x=name,y=value,col = sex,fill=after_scale(colorspace::lighten(color, .5)))) +
+  geom_bar(position="dodge",stat = "summary", fun = "mean") +
+  facet_wrap(~species,labeller = labeller(species = labels)) +
+  scale_color_manual(values = c("#66b3ff", "#8c8c8c"))+
+  theme_minimal() +theme(
+    axis.text.y   = element_markdown(),
+    legend.text = element_markdown(),
+    strip.text = element_markdown(),
+    legend.position = "bottom"
+  ) +coord_flip()
+```
+
+<img src="tp-ggplot2_files/figure-commonmark/unnamed-chunk-102-1.png"
+data-fig-align="center" />
 
 ### Interactivité
 
@@ -1474,7 +1917,7 @@ library(ggpubr)
 ggboxplot(penguins, x = "species", y  = "body_mass_g")
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-94-1.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-109-1.png)
 
 ``` r
 MonGraphiqueggpubr <- ggboxplot(penguins, x = "species", y  = "body_mass_g",
@@ -1482,7 +1925,7 @@ MonGraphiqueggpubr <- ggboxplot(penguins, x = "species", y  = "body_mass_g",
 MonGraphiqueggpubr
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-94-2.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-109-2.png)
 
 Pour ajouter la p-value d’un test de Kruskal-Wallis (par défaut), c’est
 immédiat.
@@ -1491,7 +1934,7 @@ immédiat.
 MonGraphiqueggpubr + stat_compare_means()
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-95-1.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-110-1.png)
 
 et si on préfère l’ANOVA, pas de souci
 
@@ -1499,7 +1942,7 @@ et si on préfère l’ANOVA, pas de souci
 MonGraphiqueggpubr + stat_compare_means(method = "anova")
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-96-1.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-111-1.png)
 
 Jusqu’ici, pas de quoi sauter au plafond, on aurait gérer plus ou moins
 bien le truc avec un peu plus de code. En revanche, pour les
@@ -1512,7 +1955,7 @@ MesComparaisons <- list( c("Adelie", "Chinstrap"),
 MonGraphiqueggpubr + stat_compare_means(comparisons = MesComparaisons)
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-97-1.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-112-1.png)
 
 Pour la totale :
 
@@ -1522,7 +1965,7 @@ MonGraphiqueggpubr +
   stat_compare_means(label.y = 5)
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-98-1.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-113-1.png)
 
 avec des étoiles selon le découpage indiqué dans l’aide de la fonction
 `stat_compare_means` :
@@ -1537,7 +1980,7 @@ MonGraphiqueggpubr +
   stat_compare_means(label.y = 5)
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-100-1.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-115-1.png)
 
 Et si je préfère les violons (avec les boxplots à l’intérieur !)
 
@@ -1548,7 +1991,7 @@ ggviolin(penguins, x = "species", y  = "body_mass_g",
   stat_compare_means(label.y = 5)
 ```
 
-![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-101-1.png)
+![](tp-ggplot2_files/figure-commonmark/unnamed-chunk-116-1.png)
 
 Et d’autres choses plus ou moins utiles à voir ici :
 <https://rpkgs.datanovia.com/ggpubr>

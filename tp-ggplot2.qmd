@@ -9,7 +9,7 @@ knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE, fig.width =
 ```
 
 ```{r}
-library(ggplot2)
+library(tidyverse)
 library(palmerpenguins) # des MANCHOTS, pas des pingouins !
 ```
 
@@ -617,6 +617,41 @@ MonNuage + scale_x_continuous(name = "Longueur de nageoire (mm)",
 
 Question : comment modifier l'axe des ordonnées ? Il serait quasiment insultant de fournir ici une réponse à cette question.
 
+## Comment zoomer ou changer les axes dans `ggplot2`
+
+::: callout-caution
+## Important !!
+
+**Pour zoomer, toujours utiliser `coord_cartesian`, et surtout pas `xlim`, `ylim`, ou `scale_*`**
+:::
+
+::: columns
+::: column
+```{r}
+
+p_boxplot <- ggplot(penguins, aes(x = species, y = bill_length_mm)) +
+  geom_boxplot() +
+  geom_point(aes(size = bill_depth_mm),
+             alpha = 0.2, position = "jitter")
+
+p_boxplot_1 <- p_boxplot + ylim(c(40,50))
+```
+:::
+
+::: column
+```{r}
+p_boxplot_2 <- p_boxplot +
+  coord_cartesian(ylim=c(40,50))
+```
+:::
+:::
+
+```{r,fig.height=6,fig.width=16,fig.align='center',echo=F}
+require(patchwork)
+(p_boxplot + ggtitle("base plot")+ geom_hline(yintercept = c(40,50),linetype="dashed")) + (p_boxplot_1  + ggtitle("with ylim")) + (p_boxplot_2 + ggtitle("with coord_cartesian")) & theme(legend.position ="bottom")
+```
+
+
 #### Les échelles log
 
 <!-- illustrer la différence entre changer l'échelle et transformer les données ? -->
@@ -754,6 +789,26 @@ ggsave("perfect!.png")
 ```
 
 
+## Quelques extensions sympas
+
+### A best-of:
+
+-   {[patchwork](https://patchwork.data-imaginist.com/)}: Combine/Assemble ggplots.
+-   {[ggforce](https://ggforce.data-imaginist.com/)}: Provide missing functionality to `ggplot2`.
+-   {[ggtext](https://wilkelab.org/ggtext/)}: Improved text rendering support for `ggplot2`.
+
+### Interactive packages
+
+-   {[plotly](https://plotly.com/r/)}: makes interactive, publication-quality graphs (with `ggplot2` or not).
+-   {[ggedit](https://github.com/yonicd/ggedit)}: Interactively edit ggplot layers, scales and themes aesthetics.
+-   {[esquisse](https://github.com/dreamRs/esquisse)}: Interactively explore your data by visualizing it with the ggplot2 package.
+
+### Other useful packages
+
+-   Themes: {[ggthemr](https://github.com/Mikata-Project/ggthemr)} and {[ggthemes](https://jrnold.github.io/ggthemes/reference/index.html)}.
+-   Colors: {[MetBrewer](https://github.com/BlakeRMills/MetBrewer/tree/main)}.
+-   Add statistics on `ggplot2`: {[ggpubr](https://rpkgs.datanovia.com/ggpubr/)} and {[ggstatsplot](https://github.com/IndrajeetPatil/ggstatsplot)}.
+
 
 ## Quelques extensions sympas
 
@@ -792,8 +847,11 @@ MonNuage + MonNuageCouleur + MonNuageForme + MonNuageTest + plot_layout(width = 
 Et ce qui est bien aussi, c'est de pouvoir étiqueter chaque graphique...
 
 ```{r fig.width=10}
-MonNuage / (MonNuageCouleur + MonNuageForme) +
-  plot_annotation(title = "Un grand titre", tag_levels = "A")
+patchwork <- (MonNuage + MonNuageCouleur) / MonNuageForme
+patchwork + 
+  plot_layout(guides = "collect") +
+  plot_annotation(tag_levels = 'A',title="un super graphique")  & theme(legend.position = "bottom")
+
 ```
 
 ...et de les aérer un peu.
@@ -858,6 +916,191 @@ plot_grid(MonNuageCouleurAxe, MonNuageCouleur, ncol = 1, align = "v")
 
 
 Pour en savoir plus : <https://cran.r-project.org/web/packages/cowplot/vignettes/introduction.html>
+
+
+## `ggforce`
+
+Une librairie très complète qui ajoute beaucoup de fonctionnalités manquantes à `ggplot2`.
+
+Voir ici : https://ggforce.data-imaginist.com/reference/index.html.
+
+-   `facet_zoom()`: Create a zoom facet for a plot.
+-   `facet_matrix()`: Allow to put differents columns into different rows and columns in a grid of panels.
+-   `geom_mark_*`: Graphical annotation of data.
+
+## `ggforce`
+
+```{r,fig.align='center',fig.height=6,fig.width=12,message=F,warning=F}
+require(ggforce)
+ggplot(penguins, aes(bill_length_mm, flipper_length_mm, colour = species)) +
+    geom_point() +
+    facet_zoom(xy = species == "Adelie")
+```
+
+## `ggforce::facet_zoom()`
+
+```{r,fig.align='center',fig.height=6,fig.width=12}
+ggplot(penguins, aes(bill_length_mm, flipper_length_mm, colour = species)) +
+    geom_point() +
+  facet_zoom(xlim = c(40, 50))
+```
+
+## `ggforce::facet_zoom()` for my zooming issue
+
+```{r,fig.align='center',fig.height=6,fig.width=12}
+p_boxplot <- ggplot(penguins, aes(x = species, y = bill_length_mm)) +
+  geom_boxplot() +
+  geom_point(aes(size = bill_depth_mm),
+             alpha = 0.2, position = "jitter")+ theme(legend.position ="bottom")
+
+p_boxplot  +  facet_zoom(ylim = c(40,50))
+```
+
+## `ggforce::facet_matrix()`
+
+```{r,fig.align='center',fig.height=6,fig.width=12}
+
+ggplot(penguins %>% tidyr::drop_na(), aes(col = sex, fill = sex)) +
+  geom_autopoint() +
+  geom_autodensity() +
+  facet_matrix(rows = vars(island:body_mass_g), layer.diag = 2)
+```
+
+## `ggforce::facet_matrix()`
+
+```{r,fig.align='center',fig.height=6,fig.width=12}
+penguins %>% 
+  ggplot(aes(x=species,y=bill_length_mm,fill=species)) +
+  geom_boxplot() +
+  ggforce::facet_col(~island)
+```
+
+
+## `ggforce::facet_matrix()`
+
+```{r}
+iris
+```
+
+```{r,fig.align='center',fig.height=6,fig.width=12}
+iris %>% ggplot() +
+  geom_boxplot(aes(x = .panel_x, y = .panel_y, fill=Species)) +
+  facet_matrix(rows = vars(-Species),cols = vars(Species))
+```
+
+
+## `ggforce::geom_mark_*()`
+
+```{r,fig.align='center',fig.height=6,fig.width=12}
+ggplot(penguins, aes(x = flipper_length_mm, y = bill_length_mm)) +
+  geom_mark_hull(aes(fill = species, label = species)) +
+  geom_point()
+```
+
+
+## `ggforce::geom_mark_*()`
+
+```{r,fig.align='center',fig.height=6,fig.width=12}
+ggplot(penguins %>% drop_na(), aes(bill_depth_mm, body_mass_g)) +
+  geom_point() +
+  geom_mark_rect(aes(filter = species == "Gentoo", 
+                        label = "Gentoo", 
+                        description = "Gentoo penguins seem quite different from the other species"),
+                        label.fill = "pink",
+                        label.colour = "red", 
+                        con.colour = "red",
+                        con.linetype = 2, 
+                        expand = unit(0.01, "mm"), 
+                        fill = "pink") 
+```
+
+> From: https://ihaddadenfodil.com/post/it-s-a-bird-it-s-a-plane-it-s-a-ggforce-function/
+
+## `ggtext`: Improved text rendering support for ggplot2 by adding **Markdown** and **html** syntax.
+
+Origine du code et des images: [Laura Navarro](https://lauranavarroviz.wordpress.com/2020/08/01/palmer-penguins/)
+
+```{r,fig.align='center',fig.height=6,fig.width=10}
+require(ggtext)
+labels <- c(
+  Adelie = "<img src='imgs/adelie.png'
+    width='80' /><br>Adelie",
+  Gentoo = "<img src='imgs/gentoo_1.png'
+    width='80' /><br>Gentoo",
+  Chinstrap = "<img src='imgs/chinstrap.png'
+    width='80' /><br>Chinstrap"
+)
+
+pggtext <- penguins %>% drop_na() %>% ggplot(aes(x=species,y = bill_length_mm, col = sex)) +
+  geom_boxplot() +
+  scale_color_manual(values = c("#66b3ff", "#8c8c8c"))+
+  ylab("length (mm)") +
+  xlab("Species") +
+  theme_minimal() +
+  theme(legend.position = "bottom",
+        legend.text = element_text(size = 11),
+        legend.title = element_blank(),
+        panel.grid.minor = element_blank(),
+        axis.title = element_text(color = "white", size = 10),
+        plot.title = element_text(size = 20),
+        plot.subtitle = element_text( size = 12, hjust = 1)
+  )
+
+pggtext +
+  scale_x_discrete(
+    name = NULL,
+    labels = labels
+  ) +
+  theme(
+    axis.text.x = element_markdown()
+  )
+
+```
+
+
+
+## `ggtext`: **Bold**, *italic* and [color]{style="color:red"} to `ggplot2`
+
+
+```{r}
+#| code-line-numbers: "11,16"
+df_penguins <- penguins %>% 
+  select(species, bill_length_mm:flipper_length_mm,sex) %>% 
+  pivot_longer(bill_length_mm:flipper_length_mm) %>% 
+  drop_na(sex) %>% 
+  mutate(
+    name = name %>% 
+      str_replace_all("_", " ") %>% 
+      str_remove_all(pattern = " mm") %>% 
+      str_to_title()
+  ) %>%
+  mutate(name = glue::glue("**{name}** (*mm*)")) %>% 
+  mutate(my_color = case_when( 
+    sex == "male" ~ "#66b3ff", 
+    sex == "female" ~ "#8c8c8c"
+  )) %>%  
+  mutate(sex = glue::glue("<span style = 'color:{my_color};'>{sex}</span>"))
+
+df_penguins
+
+```
+
+
+
+```{r,fig.align='center',fig.height=6,fig.width=10}
+#| code-line-numbers: "8-10"
+df_penguins %>% ggplot(aes(x=name,y=value,col = sex,fill=after_scale(colorspace::lighten(color, .5)))) +
+  geom_bar(position="dodge",stat = "summary", fun = "mean") +
+  facet_wrap(~species,labeller = labeller(species = labels)) +
+  scale_color_manual(values = c("#66b3ff", "#8c8c8c"))+
+  theme_minimal() +theme(
+    axis.text.y   = element_markdown(),
+    legend.text = element_markdown(),
+    strip.text = element_markdown(),
+    legend.position = "bottom"
+  ) +coord_flip()
+```
+
 
 ### Interactivité
 
